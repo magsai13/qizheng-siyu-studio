@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: "七政四余学习和实践看星盘 | Qi Zheng Si Yu Studio",
   description:
     "果老星宗七政四余多师对照研习、交互式实战看盘与同象不同验真实案例探索工作台 (Bilingual PWA)",
-  manifest: "/manifest.json",
+  manifest: "./manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",

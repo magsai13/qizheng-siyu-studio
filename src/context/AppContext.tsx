@@ -96,7 +96,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
   }, []);
 

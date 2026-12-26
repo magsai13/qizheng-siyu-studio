@@ -18,7 +18,7 @@ import { useApp } from "@/context/AppContext";
 import { t } from "@/lib/i18n/dictionary";
 import { AppArea } from "@/types/domain";
 
-export function TopBar() {
+export function TopBar({ onLogout }: { onLogout?: () => void }) {
   const router = useRouter();
   const {
     lang,
@@ -33,10 +33,12 @@ export function TopBar() {
     storageMode,
   } = useApp();
 
-  async function handleLogout() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/login");
-    router.refresh();
+  function handleLogout() {
+    if (onLogout) {
+      onLogout();
+    } else {
+      router.push("/login");
+    }
   }
 
   const navItems: Array<{ id: AppArea; label: string; icon: React.ReactNode }> = [

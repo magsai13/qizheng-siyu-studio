@@ -1,20 +1,16 @@
 import type { NextConfig } from "next";
 
+const isGithubPages = process.env.GITHUB_PAGES === "true";
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  headers: async () => [
-    {
-      source: "/sw.js",
-      headers: [
-        { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
-        { key: "Service-Worker-Allowed", value: "/" },
-      ],
-    },
-    {
-      source: "/manifest.json",
-      headers: [{ key: "Content-Type", value: "application/manifest+json" }],
-    },
-  ],
+  output: "export",
+  trailingSlash: true,
+  basePath: isGithubPages ? "/qizheng-siyu-studio" : "",
+  assetPrefix: isGithubPages ? "/qizheng-siyu-studio/" : undefined,
+  images: {
+    unoptimized: true,
+  },
 };
 
 export default nextConfig;

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
   CheckCircle2,
   Cloud,
@@ -11,19 +11,16 @@ import {
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { t } from "@/lib/i18n/dictionary";
-import { StructuredNoteDraft } from "@/lib/ai/noteProcessor";
+import { getNoteProcessor, StructuredNoteDraft } from "@/lib/ai/noteProcessor";
 
-interface DriveStatusResponse {
-  configured: boolean;
-  folderId: string | null;
-  folderUrl: string | null;
-  supportedTypes: string[];
-  checklist: string[];
-}
+const DRIVE_CHECKLIST = [
+  "在 Google Drive 创建课程资料文件夹（存放凡焱、谢之念老师的音频/视频/讲义）",
+  "后续部署至 Vercel 或后端环境后，配置 GOOGLE_DRIVE_FOLDER_ID 与 AI_PROVIDER (Gemini/OpenAI)",
+  "当前在静态托管模式下零报错运行，可直接在右侧「手动粘贴 / 上传文本」面板导入 .md / .txt 讲义或逐字稿",
+];
 
 export function IngestPanel({ onClose }: { onClose?: () => void }) {
   const { lang, db, addStudyNote } = useApp();
-  const [driveStatus, setDriveStatus] = useState<DriveStatusResponse | null>(null);
   const [syncMessage, setSyncMessage] = useState("");
   const [syncing, setSyncing] = useState(false);
 
@@ -35,25 +32,17 @@ export function IngestPanel({ onClose }: { onClose?: () => void }) {
   const [draft, setDraft] = useState<StructuredNoteDraft | null>(null);
   const [savedNotice, setSavedNotice] = useState("");
 
-  useEffect(() => {
-    fetch("/api/drive/sync")
-      .then((r) => r.json())
-      .then((data: DriveStatusResponse) => setDriveStatus(data))
-      .catch(() => {});
-  }, []);
-
-  async function handleDriveSync() {
+  function handleDriveSync() {
     setSyncing(true);
     setSyncMessage("");
-    try {
-      const res = await fetch("/api/drive/sync", { method: "POST" });
-      const data = (await res.json()) as { message?: string };
-      setSyncMessage(data.message || "Sync checked.");
-    } catch {
-      setSyncMessage(lang === "zh" ? "同步请求失败" : "Sync request failed");
-    } finally {
+    setTimeout(() => {
+      setSyncMessage(
+        lang === "zh"
+          ? "Google Drive 文件夹尚未配置。当前为预留演练模式，应用运行正常；请先使用右侧手动粘贴/上传功能，或后续接入后端环境变量启用自动同步。"
+          : "Google Drive folder not configured yet. App runs cleanly in ready mode—use manual paste/upload on the right for now."
+      );
       setSyncing(false);
-    }
+    }, 350);
   }
 
   function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
@@ -72,15 +61,14 @@ export function IngestPanel({ onClose }: { onClose?: () => void }) {
     setProcessing(true);
     setSavedNotice("");
     try {
-      const res = await fetch("/api/ingest/process", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ rawText, sourceTitle, teacherId, categoryId }),
+      const processor = getNoteProcessor();
+      const extracted = await processor.process({
+        rawText,
+        sourceTitle,
+        teacherId,
+        categoryId,
       });
-      const data = (await res.json()) as { ok?: boolean; draft?: StructuredNoteDraft };
-      if (data.ok && data.draft) {
-        setDraft(data.draft);
-      }
+      setDraft(extracted);
     } finally {
       setProcessing(false);
     }
@@ -104,7 +92,11 @@ export function IngestPanel({ onClose }: { onClose?: () => void }) {
     setDraft(null);
     setRawText("");
     setSourceTitle("");
-    setSavedNotice(lang === "zh" ? "笔记已入库并关联到对应知识点！" : "Note saved and linked to knowledge point!");
+    setSavedNotice(
+      lang === "zh"
+        ? "笔记已入库并关联到对应知识点！"
+        : "Note saved and linked to knowledge point!"
+    );
     if (onClose) {
       setTimeout(() => onClose(), 800);
     }
@@ -120,16 +112,14 @@ export function IngestPanel({ onClose }: { onClose?: () => void }) {
             <div>
               <h3 className="font-serif-cjk text-base font-bold">{t(lang, "driveSyncTitle")}</h3>
               <p className="text-xs text-[var(--text-secondary)]">
-                {driveStatus?.configured
-                  ? `Folder ID: ${driveStatus.folderId}`
-                  : lang === "zh"
-                    ? "尚未连接 Google Drive 文件夹（零报错安全运行中）"
-                    : "Drive folder not yet connected (running cleanly in ready state)"}
+                {lang === "zh"
+                  ? "尚未连接 Google Drive 文件夹（零报错安全运行中）"
+                  : "Drive folder not yet connected (running cleanly in ready state)"}
               </p>
             </div>
           </div>
           <span className="px-2 py-0.5 rounded-full text-[10px] border border-[#C9A45C]/40 text-[#C9A45C]">
-            {driveStatus?.configured ? "Configured" : "Ready / Unconfigured"}
+            Ready / Unconfigured
           </span>
         </div>
 
@@ -137,11 +127,11 @@ export function IngestPanel({ onClose }: { onClose?: () => void }) {
           <p className="font-medium text-[#C9A45C]">
             {lang === "zh" ? "支持素材格式：" : "Supported formats:"}{" "}
             <span className="text-[var(--text-secondary)]">
-              {(driveStatus?.supportedTypes ?? [".mp4", ".mp3", ".m4a", ".txt", ".md", ".docx", ".pdf"]).join(" · ")}
+              .mp4 · .mp3 · .m4a · .txt · .md · .docx · .pdf
             </span>
           </p>
           <ul className="list-disc pl-4 space-y-1 text-[var(--text-secondary)]">
-            {(driveStatus?.checklist ?? []).map((item, idx) => (
+            {DRIVE_CHECKLIST.map((item, idx) => (
               <li key={idx}>{item}</li>
             ))}
           </ul>
@@ -164,7 +154,7 @@ export function IngestPanel({ onClose }: { onClose?: () => void }) {
         )}
       </div>
 
-      {/* Right: Manual Paste / Upload Transcript -> /api/ingest/process */}
+      {/* Right: Manual Paste / Upload Transcript -> Local NoteProcessorAdapter */}
       <div className="celestial-card p-5 space-y-3.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
