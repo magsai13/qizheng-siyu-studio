@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+:root {
+  --bg-primary: #0d1321;
+  --bg-secondary: #131b2e;
+  --bg-card: #182238;
+  --bg-reading: #f7f3ea;
+  --text-primary: #f4efe6;
+  --text-secondary: #b7c0d4;
+  --text-reading: #1f2433;
+  --accent-gold: #c9a45c;
+  --accent-cinnabar: #c24136;
+  --accent-jade: #4f9d8a;
+  --border-subtle: rgba(201, 164, 92, 0.24);
+}
+
+html.light {
+  --bg-primary: #f7f3ea;
+  --bg-secondary: #efe8d8;
+  --bg-card: #fffdf8;
+  --bg-reading: #fffdf8;
+  --text-primary: #1a1f2e;
+  --text-secondary: #4e586e;
+  --text-reading: #1a1f2e;
+  --accent-gold: #9e7b32;
+  --accent-cinnabar: #b5372d;
+  --accent-jade: #2f7d6a;
+  --border-subtle: rgba(158, 123, 50, 0.28);
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: "Noto Sans SC", "Inter", system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+}
+
+.font-serif-cjk {
+  font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+}
+
+.celestial-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+}
+
+.reading-paper {
+  background-color: var(--bg-reading);
+  color: var(--text-reading);
+  border: 1px solid rgba(201, 164, 92, 0.35);
+  border-radius: 0.75rem;
+}
+
+.gold-ring {
+  box-shadow: 0 0 0 1px var(--border-subtle), 0 10px 30px -12px rgba(0, 0, 0, 0.45);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(201, 164, 92, 0.35);
+  border-radius: 9999px;
+}
